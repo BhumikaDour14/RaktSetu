@@ -16,7 +16,6 @@ public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
 
-    // Constructor injection instead of @Autowired
     public SecurityConfig(JwtFilter jwtFilter) {
         this.jwtFilter = jwtFilter;
     }
@@ -28,10 +27,12 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/register").permitAll()
+                        .requestMatchers("/api/auth/login").permitAll()
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore((jakarta.servlet.Filter) jwtFilter,
+                        UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
